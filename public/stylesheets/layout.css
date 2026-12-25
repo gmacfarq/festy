@@ -18,7 +18,6 @@ body {
     overflow: hidden;
     min-height: 100vh;
     padding-bottom: 5vh;
-    /* z-index: -2; */
 }
 
 .footer{
@@ -68,10 +67,6 @@ body {
     .footer .frame {
         transform: scale(0.8);
     }
-}
-
-@media screen and (max-width: 475px) {
-    .powered-by{}
 }
 
 .nav-bar-mobile {
@@ -175,29 +170,6 @@ a {
 
 a:hover {
     color: #ffffff;
-}
-
-@keyframes fadeOut {
-    0%, 99% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
-        display: none;
-    }
-}
-
-.flash-message {
-    display: flex;
-    font-family: "Lexend", sans-serif;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 10vh;
-    background-color: #1d1b1e;
-    position: relative;
-    z-index: 2;
-    animation: fadeOut 5s forwards;
 }
 
 .external-website{
