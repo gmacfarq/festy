@@ -29,4 +29,4 @@ async function remove(db, member, id) {
   return rowCount > 0;
 }
 
-module.exports = { list, add, remove, PAGE_SIZE };
+module.exports = { list, add, remove };

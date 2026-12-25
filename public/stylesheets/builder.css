@@ -220,8 +220,6 @@ button:hover {
 .track-count {
     max-width: 30px;
     background: transparent;
-    ;
-    max-width: 30px;
     outline: none;
     font-family: inherit;
     color: white;
@@ -239,7 +237,6 @@ button:hover {
 }
 
 #generating-loader {
-    display: flex;
     align-items: center;
     justify-content: space-between;
     background: linear-gradient(208deg, rgba(228.46, 118.57, 118.57) 0%, rgb(133, 100, 164) 100%);

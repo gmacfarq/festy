@@ -50,12 +50,7 @@ function authRoutes({ db, spotify }) {
     await new Promise((resolve, reject) => {
       req.session.regenerate(err => (err ? reject(err) : resolve()));
     });
-    req.session.user = {
-      id,
-      name,
-      image: profile.images?.[0]?.url,
-      profileUrl: profile.external_urls?.spotify,
-    };
+    req.session.user = { id };
     req.session.tokens = tokens;
     await saveAndRedirect(req, res, login.returnTo);
   });

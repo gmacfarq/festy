@@ -97,4 +97,4 @@ async function createLineupPlaylist(db, client, { name, picks }) {
   return { playlist, trackCount: chosen.size, missing };
 }
 
-module.exports = { createLineupPlaylist, normalizeName, mapLimited };
+module.exports = { createLineupPlaylist, normalizeName };
