@@ -11,10 +11,10 @@
 <img class="wave" src="/images/wave-vertical.png" style="left: 85%;" />
 
 <div class="header">
-  <h1 class="title-text">Upcoming Festivals</h1>
-  <form class="search-form" method="get">
+  <h1 class="title-text">Festivals</h1>
+  <form class="search-form" action="/festivals" method="get">
     <div class="search-box">
-      <input class="search-input" type="text" placeholder="Search festivals...">
+      <input class="search-input" type="search" name="q" value="{{ search }}" placeholder="Festival or artist..." aria-label="Search festivals or artists">
     </div>
   </form>
 </div>
@@ -27,26 +27,30 @@
 
     <div class="festival-information-container">
       <div>
-        <p class="festival-information" >{{ festival.date }}</p>
+        <p class="festival-information" >{{ festival.date }}{% if festival.past %} (past){% endif %}</p>
       </div>
       <div>
         <p class="festival-information" >{{ festival.location }}</p>
       </div>
+      {% if festival.website | weblink %}
       <div>
-        <a href="{{ festival.website }}"  target="blank">
+        <a href="{{ festival.website | weblink }}" target="_blank" rel="noopener">
           <div class ="external-website">
             <p class="festival-information"> Website</p>
             <img class="external-link" src="/images/open-new.svg" />
           </div>
         </a>
       </div>
+      {% endif %}
     </div>
     <a href="/festivals/{{ festival.id }}">
       <div class="make-playlist-button">
-        <h2 class="border-text">Make a Playlist &#8674</h2>
+        <h2 class="border-text">Make a Playlist &#8674;</h2>
       </div>
     </a>
   </div>
+  {% else %}
+  <h2 class="title-text">{% if search %}Nothing matches “{{ search }}”.{% else %}No festivals yet.{% endif %}</h2>
   {% endfor %}
 
 </div>

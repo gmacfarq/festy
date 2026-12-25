@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 	<meta charset="utf-8" />
@@ -17,17 +17,10 @@
 <body>
 	<div class="nav-bar-mobile">
 		<a class="festy-icon-link" href="/">
-			<img class="festy-icon" src="/images/festy-icon.png" />
+			<img class="festy-icon" src="/images/festy-icon.png" alt="Festy home" />
 		</a>
-		<img class="menu-icon" src="/images/menu-icon.svg" />
+		<img class="menu-icon" src="/images/menu-icon.svg" alt="Menu" />
 	</div>
-	{% if flashMessage %}
-	<div class="flash-message" style="color: {{ flashMessage.color }}">
-		<h2>
-			{{ flashMessage.message }}
-		</h2>
-	</div>
-	{% endif %}
 	{% if not user %}
 	<div class="dropdown">
 		<div class="tab"><a href="/festivals">Festivals</a></div>
@@ -42,12 +35,12 @@
 		<!-- <div class="tab"><a href="/">Home</a></div> -->
 		<div class="tab"><a href="/feed">Feed</a></div>
 		<div class="tab"><a href="/profile">Profile</a></div>
-		<div class="tab"><a href="/logout">Log Out</a></div>
+		<div class="tab"><form action="/logout" method="post"><button class="link-button" type="submit">Log Out</button></form></div>
 	</div>
 	{% endif %}
 	<div class="nav-bar">
 		<a class="festy-icon-link" href="/">
-			<img class="festy-icon" src="/images/festy-icon.png" />
+			<img class="festy-icon" src="/images/festy-icon.png" alt="Festy home" />
 		</a>
 		{% if not user %}
 		<div class="frame">
@@ -65,8 +58,8 @@
 			<div class="tab"><a href="/profile">Profile</a></div>
 		</div>
 		<div class="tab">
-			<img class="profile-photo" src="{{ user.images[0].url }}" alt="Profile Picture" />
-			<a href="/logout">Log Out</a>
+			{% if user.image %}<img class="profile-photo" src="{{ user.image }}" alt="" />{% endif %}
+			<form action="/logout" method="post"><button class="link-button" type="submit">Log Out</button></form>
 		</div>
 		{% endif %}
 	</div>
@@ -77,19 +70,18 @@
 		<div class="frame">
 			<div class="powered-by">
 				<h3>Powered By </h3>
-				<img class="spotify-icon" src="/images/spotify-icon.svg" />
+				<img class="spotify-icon" src="/images/spotify-icon.svg" alt="Spotify" />
 			</div>
 			<div class="built-by">
 				<h3>Built By </h3>
-				<a href="http://www.g-macfarquhar.com/" target="blank">
+				<a href="http://www.g-macfarquhar.com/" target="_blank">
 					<div class="external-website">
-						<p class="festival-information" target="blank">Graham MacFarquhar</p>
+						<p class="festival-information" target="_blank">Graham MacFarquhar</p>
 						<img class="external-link" src="/images/open-new.svg" />
 					</div>
 				</a>
 			</div>
 		</div>
-	</div>
 	</div>
 
 </body>

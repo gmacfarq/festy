@@ -29,18 +29,18 @@
     <div class="playlist">
         <h2 class="playlist-title">{{ playlist.name }}</h2>
         <div class="buttons-div">
-            <a class="button open-button" href="{{ playlist.url }}" target="blank">
+            <a class="button open-button" href="https://open.spotify.com/playlist/{{ playlist.spotify_id }}" target="_blank" rel="noopener">
                 <span class="open-desktop"> Open </span>
                 <span class="open-mobile">
-                    <img src="/images/open-new.svg" />
+                    <img src="/images/open-new.svg" alt="Open" />
                 </span>
             </a>
-            <div playlist-id="{{playlist.id}}" spotify-id= "{{ playlist.playlist_spotify_id }}"" class="button delete-button">
+            <button type="button" data-playlist-id="{{ playlist.id }}" class="button delete-button">
                 <span class="delete-desktop"> Delete</span>
                 <span class="delete-mobile">
-                    <img src="/images/delete.svg" />
+                    <img src="/images/delete.svg" alt="Delete" />
                 </span>
-            </div>
+            </button>
         </div>
     </div>
     {% endfor %}

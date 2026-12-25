@@ -1,34 +1,21 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', function () {
-  const deleteBtns = document.querySelectorAll('.delete-button');
-  deleteBtns.forEach(btn => {
-    btn.addEventListener('click', function () {
-      if (confirm("Are you sure you want to delete?")) {
-        //Delete the playlist from the db
-        //remove the parent div from the playlistContainer
-        const data = {
-          spotifyId: btn.getAttribute('spotify-id'),
-          playlistId: btn.getAttribute('playlist-id')
-        };
-        fetch('/playlists', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data)
-        })
-          .then(response => response.json())
-          .then(data => {
-            console.log('Success:', data);
-          })
-          .catch((error) => {
-            console.error('Error:', error);
-          });
-
-        const playlist = btn.parentElement.parentElement;
-        playlist.remove();
+  for (const button of document.querySelectorAll('.delete-button')) {
+    button.addEventListener('click', async function () {
+      if (!confirm('Are you sure you want to delete?')) return;
+      button.disabled = true;
+      try {
+        const response = await fetch(`/playlists/${button.dataset.playlistId}`, {
+          method: 'DELETE',
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error((await response.json()).error);
+        button.closest('.playlist').remove();
+      } catch (err) {
+        alert(err.message || 'Something went wrong. Please try again.');
+        button.disabled = false;
       }
     });
-  });
+  }
 });

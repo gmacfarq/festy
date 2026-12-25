@@ -1,8 +1,12 @@
-"use strict";
+'use strict';
 
-const app = require("./app");
-const { PORT } = require("./config");
+const { loadConfig } = require('./src/config');
+const { createPool } = require('./src/db');
+const { createApp } = require('./src/app');
 
-app.listen(PORT, function () {
-  console.log(`Started on http://localhost:${PORT}`);
+const config = loadConfig();
+const db = createPool(config);
+
+createApp({ config, db }).listen(config.port, () => {
+  console.log(`Festy is running at ${config.baseUrl}`);
 });

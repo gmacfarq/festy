@@ -11,12 +11,14 @@
     <h2>{{ festival.name }}</h2>
     <span>{{ festival.date }}</span>
     <span>{{ festival.location }}</span>
-    <a href="{{ festival.website }}"  target="blank">
+    {% if festival.website | weblink %}
+    <a href="{{ festival.website | weblink }}" target="_blank" rel="noopener">
         <div class="external-website">
             <p>Check out their website</p>
             <img class="external-link" src="/images/open-new.svg" />
         </div>
     </a>
+    {% endif %}
 </div>
 <div class="track-count-select">
     <label for="track-count-multiple">Number of Tracks per Artist:</label>
@@ -47,10 +49,8 @@
         </div>
 
         <div class="festival-artist-container">
-            {% for act in festival.acts %}
-            <div class="artist" artist-id="{{ act.spotify_id}}">
-                {{act.artist_name}}
-            </div>
+            {% for artist in festival.artists %}
+            <div class="artist" data-artist-id="{{ artist.id }}">{{ artist.name }}</div>
             {% endfor %}
             <!-- Contains divs with all artists in the festival -->
         </div>
@@ -67,11 +67,12 @@
     </div>
 </div>
 {% if user %}
-<button type="button" class="playlist-button" id="submit-playlist">Submit Playlist</button>
+<button type="button" class="playlist-button" id="submit-playlist" data-festival-id="{{ festival.id }}">Submit Playlist</button>
 {% endif %}
 {% if not user %}
-<a href="/login"><button type="button" class="playlist-button">Log in to create a playlist</button></a>
+<a class="playlist-button" href="/login?returnTo=/festivals/{{ festival.id }}">Log in to create a playlist</a>
 {% endif %}
+<p id="playlist-result" role="status"></p>
 <div id="generating-loader">
     <span>Generating Playlist</span>
     <span>

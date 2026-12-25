@@ -6,56 +6,59 @@ document.addEventListener('DOMContentLoaded', function () {
   const addAllButton = document.getElementById('add-all');
   const removeAllButton = document.getElementById('remove-all');
   const submitButton = document.getElementById('submit-playlist');
+  const loader = document.getElementById('generating-loader');
+  const result = document.getElementById('playlist-result');
 
-  if(submitButton){
-
-    submitButton.addEventListener('click', function () {
-      const artistDivs = playlistContainer.querySelectorAll('.artist');
-      const artistIds = Array.from(artistDivs).map(div => div.getAttribute('artist-id'));
-
-      if (artistIds.length === 0) {
-        alert('You must add at least one artist to the playlist');
-        return;
-      }
-      // Create trackCounts array based on the value of each track count input
-      const trackCounts = Array.from(artistDivs).map(div => {
-        const input = div.querySelector('.track-count');
-        return input ? parseInt(input.value, 10) : 1; // Default to 1 if input is not found
-      });
-
-      document.getElementById("generating-loader").style.display = 'flex';
-      document.getElementById("submit-playlist").style.display = 'none';
-      const festivalName = document.getElementById('festival-name-header').innerText;
-
-      const data = {
-        artistIds: artistIds,
-        trackCounts: trackCounts,
-        festivalName: festivalName
-      };
-
-
-
-      fetch('/festivals/{{ user.id }}', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data)
-      })
-        .then(response => response.json())
-        .then(data => {
-          console.log('Success:', data);
-          // Handle success response
-          document.getElementById("generating-loader").innerHTML = "Success!";
-        })
-        .catch((error) => {
-          console.error('Error:', error);
-          document.getElementById("generating-loader").innerHTML = "Error :(";
-          // Handle errors
-        });
-    });
+  if (submitButton) {
+    submitButton.addEventListener('click', createPlaylist);
   }
 
+  async function createPlaylist() {
+    const artists = Array.from(playlistContainer.querySelectorAll('.artist'), div => ({
+      id: Number(div.dataset.artistId),
+      count: Number(div.querySelector('.track-count').value),
+    }));
+    if (artists.length === 0) {
+      showResult('Add at least one artist to the playlist.');
+      return;
+    }
+
+    showResult('');
+    setLoading(true);
+    try {
+      const response = await fetch(`/festivals/${submitButton.dataset.festivalId}/playlists`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ artists }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      showPlaylist(data);
+    } catch (err) {
+      showResult(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function setLoading(loading) {
+    loader.style.display = loading ? 'flex' : 'none';
+    submitButton.style.display = loading ? 'none' : '';
+  }
+
+  function showResult(...content) {
+    result.replaceChildren(...content);
+  }
+
+  function showPlaylist({ url, trackCount, missing }) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open it in Spotify';
+    const notFound = missing.length ? ` No songs found for: ${missing.join(', ')}.` : '';
+    showResult(`Your playlist is ready with ${trackCount} songs. `, link, `.${notFound}`);
+  }
 
   // Function to handle scroll over artist div
   function handleArtistScroll(scrollEvent, artistDiv) {
@@ -65,11 +68,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (trackCountInput) {
       let currentValue = parseInt(trackCountInput.value, 10) || 1;
 
-      if (scrollEvent.deltaY < 0 && currentValue < 10) { // Scrolling up
-        trackCountInput.value = currentValue + 1;
-      } else { // Scrolling down
-        trackCountInput.value = currentValue - 1;
-      }
+      const change = scrollEvent.deltaY < 0 ? 1 : -1; // Scrolling up adds a track
+      trackCountInput.value = Math.max(1, Math.min(currentValue + change, 10));
     }
   }
   // Function to add a track count input to an artist div

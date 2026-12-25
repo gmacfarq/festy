@@ -298,3 +298,15 @@ button:hover {
 }
 
 
+
+#playlist-result {
+    color: white;
+    font-family: Lexend, sans-serif;
+    text-align: center;
+    max-width: 80%;
+}
+
+#playlist-result a {
+    color: white;
+    text-decoration: underline;
+}
