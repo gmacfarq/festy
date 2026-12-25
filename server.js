@@ -7,6 +7,8 @@ const { createApp } = require('./src/app');
 const config = loadConfig();
 const db = createPool(config);
 
-createApp({ config, db }).listen(config.port, () => {
-  console.log(`Festy is running at ${config.baseUrl}`);
+createApp({ config, db }).listen(config.port, config.host, err => {
+  if (err) throw err;
+  const version = config.spotify ? 'private playlist maker' : 'public site';
+  console.log(`Festy (${version}) is running at ${config.baseUrl}`);
 });

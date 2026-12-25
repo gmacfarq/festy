@@ -89,7 +89,7 @@ test('unknown festivals and pages are 404s', async () => {
 test('login returns to the page it started from and rejects a forged state', async () => {
   const visit = browser();
   assert.equal((await logIn(visit, '/festivals/1')).headers.get('location'), '/festivals/1');
-  assert.match(await (await visit('/profile')).text(), /Test User/);
+  assert.equal((await visit('/playlists')).status, 200);
 
   const other = browser();
   await other('/login');
@@ -112,7 +112,7 @@ test('creates a playlist, reports missing artists, and reuses cached songs', asy
   const response = await createPlaylist(visit, [{ id: 1, count: 2 }, { id: 2, count: 1 }]);
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), {
-    url: 'https://open.spotify.com/playlist/pl1', trackCount: 2, missing: ['Âme'],
+    id: 1, url: 'https://open.spotify.com/playlist/pl1', trackCount: 2, missing: ['Âme'],
   });
   const { body: { uris } } = fake.calls.find(call => call.path === '/playlists/pl1/items');
   assert.equal(new Set(uris).size, 2);
@@ -175,11 +175,27 @@ test('only the owner can delete a playlist', async () => {
   assert.deepEqual(rows, [{ name: 'Theirs' }]);
 });
 
+test('a playlist shows on the festival page once published, until it is deleted', async () => {
+  const visit = browser();
+  await logIn(visit);
+  const { id } = await (await createPlaylist(visit, [{ id: 1, count: 1 }])).json();
+  const page = async () => (await visit(`/festivals/${festivalId}`)).text();
+  const publish = playlistId => visit(
+    `/festivals/${festivalId}/playlist`, { method: 'PUT', json: { playlistId } });
+
+  assert.doesNotMatch(await page(), /embed\/playlist/);
+  assert.equal((await publish(99)).status, 404);
+  assert.equal((await publish(id)).status, 204);
+  assert.match(await page(), /open\.spotify\.com\/embed\/playlist\/pl1/);
+  await visit(`/playlists/${id}`, { method: 'DELETE' });
+  assert.doesNotMatch(await page(), /embed\/playlist/);
+});
+
 test('logging out ends the session', async () => {
   const visit = browser();
   await logIn(visit);
   await visit('/logout', { method: 'POST' });
-  assert.equal((await visit('/profile')).status, 302);
+  assert.equal((await visit('/playlists')).status, 302);
 });
 
 test('names match despite case, accents and punctuation', () => {

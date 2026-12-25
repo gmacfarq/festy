@@ -14,8 +14,7 @@ function playlistRoutes({ db, userClient }) {
   });
 
   router.delete('/:id', requireLogin, async (req, res) => {
-    const playlist = /^\d{1,9}$/.test(req.params.id)
-      && await Playlist.getForUser(db, req.params.id, req.session.user.id);
+    const playlist = await Playlist.getForUser(db, req.params.id, req.session.user.id);
     if (!playlist) throw new HttpError(404, 'We couldn’t find that playlist.');
     try {
       await userClient(req).removePlaylist(playlist.spotify_id);

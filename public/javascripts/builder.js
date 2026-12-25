@@ -9,9 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const loader = document.getElementById('generating-loader');
   const result = document.getElementById('playlist-result');
 
-  if (submitButton) {
-    submitButton.addEventListener('click', createPlaylist);
-  }
+  submitButton.addEventListener('click', createPlaylist);
 
   async function createPlaylist() {
     const artists = Array.from(playlistContainer.querySelectorAll('.artist'), div => ({
@@ -50,14 +48,36 @@ document.addEventListener('DOMContentLoaded', function () {
     result.replaceChildren(...content);
   }
 
-  function showPlaylist({ url, trackCount, missing }) {
+  function showPlaylist({ id, url, trackCount, missing }) {
     const link = document.createElement('a');
     link.href = url;
     link.target = '_blank';
     link.rel = 'noopener';
     link.textContent = 'Open it in Spotify';
     const notFound = missing.length ? ` No songs found for: ${missing.join(', ')}.` : '';
-    showResult(`Your playlist is ready with ${trackCount} songs. `, link, `.${notFound}`);
+    const publish = document.createElement('button');
+    publish.type = 'button';
+    publish.className = 'playlist-button';
+    publish.textContent = 'Show it on the festival page';
+    publish.addEventListener('click', () => publishPlaylist(id, publish));
+    showResult(`Your playlist is ready with ${trackCount} songs. `, link, `.${notFound}`,
+      document.createElement('br'), publish);
+  }
+
+  async function publishPlaylist(playlistId, button) {
+    button.disabled = true;
+    try {
+      const response = await fetch(`/festivals/${submitButton.dataset.festivalId}/playlist`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ playlistId }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+      button.textContent = 'Now on the festival page';
+    } catch (err) {
+      button.disabled = false;
+      button.textContent = `${err.message || 'Something went wrong.'} Try again?`;
+    }
   }
 
   // Function to handle scroll over artist div

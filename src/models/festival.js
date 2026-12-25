@@ -26,7 +26,9 @@ async function list(db, { search = '', limit = 24 } = {}) {
 /** One festival with its lineup in billing order, or null. */
 async function get(db, id) {
   const { rows: [festival] } = await db.query(
-    'SELECT id, name, date, location, website FROM festivals WHERE id = $1', [id]);
+    `
+    SELECT id, name, date, location, website, playlist_spotify_id
+    FROM festivals WHERE id = $1`, [id]);
   if (!festival) return null;
 
   const { rows: artists } = await db.query(`
@@ -57,4 +59,9 @@ async function create(db, { name, date, location, website, artists }) {
   });
 }
 
-module.exports = { list, get, create };
+async function setPlaylist(db, id, playlistSpotifyId) {
+  await db.query(
+    'UPDATE festivals SET playlist_spotify_id = $2 WHERE id = $1', [id, playlistSpotifyId]);
+}
+
+module.exports = { list, get, create, setPlaylist };

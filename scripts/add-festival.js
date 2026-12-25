@@ -1,11 +1,14 @@
 'use strict';
 
+const fs = require('node:fs');
 const { loadDatabaseConfig } = require('../src/config');
 const { createPool } = require('../src/db');
 const Festival = require('../src/models/festival');
-const lineup = require('../seeds/outside-lands-2023.json');
 
-async function main() {
+/** Usage: npm run add-festival -- path/to/lineup.json (see seeds/ for the format) */
+async function main(file) {
+  if (!file) throw new Error('Give the path of a lineup file, such as seeds/outside-lands-2023.json.');
+  const lineup = JSON.parse(fs.readFileSync(file, 'utf8'));
   const db = createPool(loadDatabaseConfig());
   try {
     const { rows } = await db.query(
@@ -21,7 +24,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main(process.argv[2]).catch(err => {
   console.error(err);
   process.exitCode = 1;
 });

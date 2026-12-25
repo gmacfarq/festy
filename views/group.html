@@ -1,0 +1,93 @@
+{% extends 'layout.html' %}
+{% from 'playlist-embed.html' import playlistEmbed %}
+{% block head %}
+<link rel="stylesheet" href="/stylesheets/groups.css">
+<script src="/javascripts/group.js" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page" id="group" data-group-id="{{ member.group_id }}">
+  <header class="page-header">
+    <h1>{{ member.group_name }}</h1>
+    <p><a class="text-link" href="/festivals/{{ festival.id }}">{{ festival.name }}</a> · {{ festival.date }}</p>
+  </header>
+
+  <section class="card">
+    <h2>Invite friends</h2>
+    <p>Anyone with this link can join.</p>
+    <div class="copy-row">
+      <input readonly value="{{ inviteUrl }}" aria-label="Invite link">
+      <button class="main-button" type="button" data-copy="{{ inviteUrl }}">Copy</button>
+    </div>
+  </section>
+
+  <section class="card" id="top-picks">
+    <h2>Who we want to see</h2>
+    {% if top.length %}
+    <ol class="top-picks">
+      {% for artist in top %}
+      <li>
+        <strong>{{ artist.name }}</strong>
+        {% if artist.must.length %}<span><b class="tag must">Must see</b> {{ artist.must | join(', ') }}</span>{% endif %}
+        {% if artist.maybe.length %}<span><b class="tag maybe">Maybe</b> {{ artist.maybe | join(', ') }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p>Nobody has picked an artist yet. Start with yours below.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Your picks</h2>
+    <p id="pick-error" role="alert"></p>
+    <ul class="pick-list">
+      {% for artist in lineup %}
+      <li data-artist-id="{{ artist.id }}">
+        <span>{{ artist.name }}</span>
+        <button type="button" data-level="must" aria-pressed="{{ 'true' if artist.mine == 'must' else 'false' }}" aria-label="Must see {{ artist.name }}">Must see</button>
+        <button type="button" data-level="maybe" aria-pressed="{{ 'true' if artist.mine == 'maybe' else 'false' }}" aria-label="Maybe {{ artist.name }}">Maybe</button>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {{ playlistEmbed(festival) }}
+
+  <section class="card" id="members">
+    <h2>Who’s going ({{ members.length }})</h2>
+    <ul class="members">
+      {% for person in members %}
+      <li>
+        <span>{{ person.name }}{% if person.id == member.id %} (you){% endif %}{% if person.is_organizer %} · organizer{% endif %}</span>
+        {% if member.is_organizer and person.id != member.id %}
+        <form action="/groups/{{ member.group_id }}/members/{{ person.id }}/remove" method="post"
+          data-confirm="Remove {{ person.name }}? Their picks go too, and the invite link changes.">
+          <button class="quiet-button" type="submit">Remove</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Your private link</h2>
+    <p>Save this to get back in on another phone or browser. Don’t share it: it lets anyone act as you.</p>
+    <div class="copy-row">
+      <button class="main-button" type="button" data-copy="{{ returnUrl }}">Copy my private link</button>
+    </div>
+    <div class="group-actions">
+      {% if member.is_organizer %}
+      <form action="/groups/{{ member.group_id }}/invite" method="post"
+        data-confirm="Make a new invite link? The current one will stop working.">
+        <button class="quiet-button" type="submit">Reset invite link</button>
+      </form>
+      {% endif %}
+      <form action="/groups/{{ member.group_id }}/leave" method="post"
+        data-confirm="{% if members.length == 1 %}Leave? You’re the last one, so the group will be deleted.{% else %}Leave this group? Your picks will be deleted.{% endif %}">
+        <button class="quiet-button" type="submit">Leave group</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

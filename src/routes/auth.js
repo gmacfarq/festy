@@ -12,13 +12,24 @@ function safeReturnPath(value) {
   return url && url.origin === 'http://festy.invalid' ? url.pathname + url.search : '/';
 }
 
+/**
+ * Save the session, then redirect. express-session starts sending a redirect before
+ * it has saved, so a fast browser could reach the next page still logged out.
+ */
+async function saveAndRedirect(req, res, url) {
+  await new Promise((resolve, reject) => {
+    req.session.save(err => (err ? reject(err) : resolve()));
+  });
+  res.redirect(url);
+}
+
 function authRoutes({ db, spotify }) {
   const router = express.Router();
 
-  router.get('/login', (req, res) => {
+  router.get('/login', async (req, res) => {
     const state = crypto.randomBytes(16).toString('hex');
     req.session.login = { state, returnTo: safeReturnPath(req.query.returnTo) };
-    res.redirect(spotify.authorizeUrl(state));
+    await saveAndRedirect(req, res, spotify.authorizeUrl(state));
   });
 
   router.get('/auth/spotify/callback', async (req, res) => {
@@ -46,7 +57,7 @@ function authRoutes({ db, spotify }) {
       profileUrl: profile.external_urls?.spotify,
     };
     req.session.tokens = tokens;
-    res.redirect(login.returnTo);
+    await saveAndRedirect(req, res, login.returnTo);
   });
 
   router.post('/logout', (req, res, next) => {

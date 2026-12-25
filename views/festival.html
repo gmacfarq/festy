@@ -1,87 +1,39 @@
 {% extends 'layout.html' %}
-
+{% from 'playlist-embed.html' import playlistEmbed %}
 {% block head %}
-<link rel="stylesheet" href="/stylesheets/festival.css">
+<link rel="stylesheet" href="/stylesheets/groups.css">
 {% endblock %}
-
 {% block content %}
-<script src="/javascripts/festival.js"></script>
-
-<div class="header">
-    <h2>{{ festival.name }}</h2>
-    <span>{{ festival.date }}</span>
-    <span>{{ festival.location }}</span>
+<div class="page">
+  <header class="page-header">
+    <h1>{{ festival.name }}</h1>
+    <p>{{ festival.date }}{% if festival.location %} · {{ festival.location }}{% endif %}</p>
     {% if festival.website | weblink %}
-    <a href="{{ festival.website | weblink }}" target="_blank" rel="noopener">
-        <div class="external-website">
-            <p>Check out their website</p>
-            <img class="external-link" src="/images/open-new.svg" />
-        </div>
-    </a>
+    <p><a class="text-link" href="{{ festival.website | weblink }}" target="_blank" rel="noopener">Official website</a></p>
     {% endif %}
-</div>
-<div class="track-count-select">
-    <label for="track-count-multiple">Number of Tracks per Artist:</label>
-    <select id="track-count-multiple">
-        <option value="random">🤷</option>
-        <option value="1" selected>1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-        <option value="6">6</option>
-        <option value="7">7</option>
-        <option value="8">8</option>
-        <option value="9">9</option>
-        <option value="10">10</option>
+    {% if playlistMaker %}
+    <p><a class="text-link" href="/festivals/{{ festival.id }}/playlists/new">Make a playlist for this festival</a></p>
+    {% endif %}
+  </header>
 
-    </select>
-</div>
-<div class="button-container">
-    <button id="add-all" class="playlist-button">Add All Artists</button>
-    <button id="remove-all" class="playlist-button">Remove All Artists</button>
-</div>
+  <section class="card">
+    <h2>Going with friends?</h2>
+    <p>Start a group, share the invite link, and find out who everyone wants to see. No accounts needed.</p>
+    <form class="stacked-form" action="/groups" method="post">
+      <input type="hidden" name="festivalId" value="{{ festival.id }}">
+      <label>Group name <input name="name" required maxlength="40" autocomplete="off"></label>
+      <label>Your name <input name="memberName" required maxlength="40" autocomplete="given-name"></label>
+      <button class="main-button" type="submit">Start a group</button>
+    </form>
+  </section>
 
-<div class="playlist-creation-container">
-    <div class="festival">
-        <div class="festival-name-container">
-            <h2 id="festival-name-header" class="border-text"> {{ festival.name }}</h2>
-        </div>
+  {{ playlistEmbed(festival) }}
 
-        <div class="festival-artist-container">
-            {% for artist in festival.artists %}
-            <div class="artist" data-artist-id="{{ artist.id }}">{{ artist.name }}</div>
-            {% endfor %}
-            <!-- Contains divs with all artists in the festival -->
-        </div>
-    </div>
-
-    <div class="playlist">
-        <div class="playlist-name-container">
-            <h2 class="border-text">Playlist</h2>
-        </div>
-
-        <div class="playlist-artist-container">
-            <!-- Contains divs with all artists in the playlist -->
-        </div>
-    </div>
+  <section class="card">
+    <h2>Lineup</h2>
+    <ul class="lineup-names">
+      {% for artist in festival.artists %}<li>{{ artist.name }}</li>{% endfor %}
+    </ul>
+  </section>
 </div>
-{% if user %}
-<button type="button" class="playlist-button" id="submit-playlist" data-festival-id="{{ festival.id }}">Submit Playlist</button>
-{% endif %}
-{% if not user %}
-<a class="playlist-button" href="/login?returnTo=/festivals/{{ festival.id }}">Log in to create a playlist</a>
-{% endif %}
-<p id="playlist-result" role="status"></p>
-<div id="generating-loader">
-    <span>Generating Playlist</span>
-    <span>
-        <div class="ripple">
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-    </span>
-</div>
-<p><a href="/playlists">Go to My Playlists</a></p>
 {% endblock %}

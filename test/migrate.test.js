@@ -24,7 +24,7 @@ test('upgrades a database made by the original app without losing data', async t
       VALUES (1, 'A', 'a', '${when}'), (2, 'B', 'b', '${when}');
     INSERT INTO tracks (track_spotify_id, artist_id, date_added) VALUES ('t', 's1', '${when}');`);
 
-  assert.equal((await migrate(db)).length, 2);
+  assert.equal((await migrate(db)).length, 3);
   assert.deepEqual(await migrate(db), []);
 
   const { rows: playlists } = await db.query('SELECT user_id, created_at FROM playlists');

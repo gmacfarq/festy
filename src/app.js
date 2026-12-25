@@ -6,16 +6,45 @@ const session = require('express-session');
 const PgSession = require('connect-pg-simple')(session);
 const nunjucks = require('nunjucks');
 const { HttpError } = require('./errors');
-const { requireLoginPage } = require('./middleware/auth');
 const { Spotify, SpotifyError, SpotifyLoginExpired } = require('./services/spotify');
 const { authRoutes } = require('./routes/auth');
+const { builderRoutes } = require('./routes/builder');
 const { festivalRoutes } = require('./routes/festivals');
+const { groupRoutes } = require('./routes/groups');
 const { playlistRoutes } = require('./routes/playlists');
 
 const ROOT = path.join(__dirname, '..');
 const SESSION_DAYS = 30;
 
 function createApp({ config, db }) {
+  const app = express();
+  // Behind a TLS-terminating proxy, the visitor's address comes from X-Forwarded-For.
+  if (config.baseUrl.startsWith('https://')) app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  nunjucks.configure(path.join(ROOT, 'views'), { autoescape: true, express: app })
+    // Links come from the database; anything but http(s) could run as a script.
+    .addFilter('weblink', url => (/^https?:\/\//i.test(url ?? '') ? url : ''));
+
+  app.use((req, res, next) => {
+    // Invite and return links are secrets, so don't pass them on to other sites.
+    res.set('Referrer-Policy', 'same-origin');
+    next();
+  });
+  app.use(express.static(path.join(ROOT, 'public')));
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: false }));
+
+  if (config.spotify) usePlaylistMaker(app, { config, db });
+  app.use(groupRoutes({ config, db }));
+  app.use('/festivals', festivalRoutes({ db }));
+
+  app.use(() => { throw new HttpError(404, 'We couldn’t find that page.'); });
+  app.use(handleError);
+  return app;
+}
+
+/** Spotify login and playlist making, for the private version only. */
+function usePlaylistMaker(app, { config, db }) {
   const spotify = new Spotify({
     ...config.spotify,
     redirectUri: `${config.baseUrl}/auth/spotify/callback`,
@@ -24,41 +53,21 @@ function createApp({ config, db }) {
   const userClient = req => spotify.forUser(
     req.session.tokens, tokens => { req.session.tokens = tokens; });
 
-  const app = express();
-  const secure = config.baseUrl.startsWith('https://');
-  // Behind a TLS-terminating proxy, secure cookies need X-Forwarded-Proto to be trusted.
-  if (secure) app.set('trust proxy', 1);
-  app.disable('x-powered-by');
-  nunjucks.configure(path.join(ROOT, 'views'), { autoescape: true, express: app })
-    // Links come from the database; anything but http(s) could run as a script.
-    .addFilter('weblink', url => (/^https?:\/\//i.test(url ?? '') ? url : ''));
-
-  app.use(express.static(path.join(ROOT, 'public')));
-  app.use(express.json());
   app.use(session({
     store: new PgSession({ pool: db }),
     secret: config.secretKey,
     resave: false,
     saveUninitialized: false,
-    cookie: {
-      httpOnly: true, sameSite: 'lax', secure, maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
-    },
+    cookie: { httpOnly: true, sameSite: 'lax', maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000 },
   }));
   app.use((req, res, next) => {
+    res.locals.playlistMaker = true;
     res.locals.user = req.session.user;
     next();
   });
-
-  app.get('/', (req, res) => res.render('index.html'));
-  app.get('/feed', (req, res) => res.render('feed.html'));
-  app.get('/profile', requireLoginPage, (req, res) => res.render('profile.html'));
   app.use(authRoutes({ db, spotify }));
-  app.use('/festivals', festivalRoutes({ db, userClient }));
+  app.use('/festivals', builderRoutes({ db, userClient }));
   app.use('/playlists', playlistRoutes({ db, userClient }));
-
-  app.use(() => { throw new HttpError(404, 'We couldn’t find that page.'); });
-  app.use(handleError);
-  return app;
 }
 
 /** What to tell the user about an error. Unexpected ones are logged and kept vague. */

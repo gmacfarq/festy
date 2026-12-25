@@ -18,15 +18,22 @@
 <img class="wave-2" src="/images/wave.png" style="left: -8%; top: 58%;" />
 
 <div class="logo-container">
-	<img class="logo" src="/images/festy-full.png" />
+	<img class="logo" src="/images/festy-full.png" alt="Festy" />
 </div>
 
 <div class="slogan-container">
 	<h1 class="slogan">Find the
 		<span class="slogan-festival"> Festival </span>
 		<br>
-		Prepare your <span class="slogan-playlist"> Playlist </span>
+		Gather your <span class="slogan-group"> Group </span>
 	</h1>
+	{% if groups.length %}
+	<h2 class="home-heading">My groups</h2>
+	{% for group in groups %}
+	<a class="home-button" href="/groups/{{ group.id }}">{{ group.name }} · {{ group.festival_name }}</a>
+	{% endfor %}
+	{% endif %}
+	<a class="home-button" href="/festivals">{% if groups.length %}Start another group{% else %}Pick a festival to start a group{% endif %}</a>
 </div>
 
 {% endblock %}

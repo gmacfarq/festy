@@ -177,20 +177,6 @@ a:hover {
     color: #ffffff;
 }
 
-.construction-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    height: auto;
-    padding: 20px;
-    border-radius: 10px;
-    background-color: black;
-    z-index:2;
-    color: #E47777
-}
-
 @keyframes fadeOut {
     0%, 99% {
         opacity: 1;
@@ -223,12 +209,6 @@ a:hover {
     margin: 0 !important;
 }
 
-.profile-photo {
-    border-radius: 30px;
-    object-fit: fill;
-    z-index: 2;
-}
-
 .festy-icon-link {
     width: 100px;
 }
@@ -247,4 +227,9 @@ a:hover {
 .link-button:hover {
     box-shadow: none;
     text-decoration: underline;
+}
+
+/* As wide as the logo, so the tabs stay centred. */
+.nav-end {
+    min-width: 100px;
 }
