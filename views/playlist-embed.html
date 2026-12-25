@@ -1,0 +1,10 @@
+{% macro playlistEmbed(festival) %}
+{% if festival.playlist_spotify_id %}
+<section class="card">
+  <h2>Listen to the lineup</h2>
+  <iframe class="playlist-embed" title="Spotify playlist for {{ festival.name }}" loading="lazy"
+    src="https://open.spotify.com/embed/playlist/{{ festival.playlist_spotify_id | urlencode }}"
+    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</section>
+{% endif %}
+{% endmacro %}

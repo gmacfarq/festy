@@ -1,0 +1,16 @@
+{% extends 'layout.html' %}
+{% block head %}
+<link rel="stylesheet" href="/stylesheets/groups.css">
+{% endblock %}
+{% block content %}
+<div class="page">
+  <section class="card">
+    <h1>Join {{ group.name }}</h1>
+    <p>They’re going to {{ group.festival_name }} on {{ group.festival_date }}. Join to see who’s in and pick the artists you want to see.</p>
+    <form class="stacked-form" method="post">
+      <label>Your name <input name="memberName" required maxlength="40" autocomplete="given-name" autofocus></label>
+      <button class="main-button" type="submit">Join the group</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

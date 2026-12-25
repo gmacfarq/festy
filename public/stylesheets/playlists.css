@@ -87,6 +87,7 @@
 
 .delete-button {
     background-color: #E47777;
+    border: none;
     color: white;
     cursor: pointer;
 }
