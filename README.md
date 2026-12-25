@@ -43,6 +43,9 @@ Joining gives each person a secret token, kept in a cookie. Their private link c
 token, and only a hash of it is stored. Anyone with the invite link can join, so the organizer can
 reset it. Removing someone resets it too. A lost cookie and private link can't be recovered.
 
+Chat is for members only, and membership is checked on every request, so removing someone cuts
+them off at once. Messages are not end-to-end encrypted: whoever runs the database can read them.
+
 ## Tests
 
 ```sh
@@ -59,6 +62,7 @@ The tests use a real database, which they wipe, and a stand-in for Spotify. Set
 | --- | --- |
 | `src/routes` | Pages and JSON endpoints |
 | `src/routes/groups.js`, `src/models/group.js` | Groups, invites and picks |
+| `src/routes/chat.js`, `src/models/message.js` | Group chat |
 | `src/services/spotify.js` | Everything that talks to Spotify |
 | `src/services/lineupPlaylist.js` | Turns chosen artists into a playlist |
 | `src/models` | Database queries |

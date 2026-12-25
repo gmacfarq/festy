@@ -57,7 +57,8 @@
 }
 
 .stacked-form input,
-.copy-row input {
+.copy-row input,
+.copy-row textarea {
     display: block;
     width: 100%;
     min-width: 0;
@@ -187,4 +188,45 @@
     height: 352px;
     border: none;
     border-radius: 12px;
+}
+
+.messages {
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.messages li {
+    width: fit-content;
+    max-width: 85%;
+    margin: 8px 0;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: #373339;
+}
+
+.messages li.mine {
+    margin-left: auto;
+    background: #434896;
+}
+
+.messages p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message-meta {
+    color: #d6d2da;
+    font-size: 13px;
+}
+
+.message-meta .quiet-button {
+    padding: 0 8px;
+    border-color: transparent;
+    color: inherit;
+    text-decoration: underline;
+}
+
+.copy-row textarea {
+    resize: vertical;
 }

@@ -7,6 +7,7 @@ const Festival = require('../models/festival');
 const Group = require('../models/group');
 const { summarizePicks } = require('../services/groupPicks');
 const { HttpError } = require('../errors');
+const { chatRoutes } = require('./chat');
 
 const MAX_NAME_LENGTH = 40;
 const COOKIE_PREFIX = 'festy_group_';
@@ -126,6 +127,8 @@ function groupRoutes({ config, db }) {
       returnUrl: `${config.baseUrl}/return/${req.memberToken}`,
     });
   });
+
+  router.use('/groups/:groupId/messages', chatRoutes({ db }));
 
   router.put('/groups/:groupId/picks/:artistId', async (req, res) => {
     const level = req.body?.level;

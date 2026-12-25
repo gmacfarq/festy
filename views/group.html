@@ -3,6 +3,7 @@
 {% block head %}
 <link rel="stylesheet" href="/stylesheets/groups.css">
 <script src="/javascripts/group.js" defer></script>
+<script src="/javascripts/chat.js" defer></script>
 {% endblock %}
 {% block content %}
 <div class="page" id="group" data-group-id="{{ member.group_id }}">
@@ -51,6 +52,17 @@
     </ul>
   </section>
 
+  <section class="card" id="chat" data-group-id="{{ member.group_id }}">
+    <h2>Chat</h2>
+    <button class="quiet-button earlier" type="button" hidden>Show earlier messages</button>
+    <ul class="messages" aria-live="polite" tabindex="0" aria-label="Messages"></ul>
+    <p class="chat-status" role="status"></p>
+    <form class="copy-row">
+      <textarea rows="1" maxlength="1000" required placeholder="Message the group" aria-label="Message"></textarea>
+      <button class="main-button" type="submit">Send</button>
+    </form>
+  </section>
+
   {{ playlistEmbed(festival) }}
 
   <section class="card" id="members">
@@ -61,7 +73,7 @@
         <span>{{ person.name }}{% if person.id == member.id %} (you){% endif %}{% if person.is_organizer %} · organizer{% endif %}</span>
         {% if member.is_organizer and person.id != member.id %}
         <form action="/groups/{{ member.group_id }}/members/{{ person.id }}/remove" method="post"
-          data-confirm="Remove {{ person.name }}? Their picks go too, and the invite link changes.">
+          data-confirm="Remove {{ person.name }}? Their picks and messages go too, and the invite link changes.">
           <button class="quiet-button" type="submit">Remove</button>
         </form>
         {% endif %}
@@ -84,7 +96,7 @@
       </form>
       {% endif %}
       <form action="/groups/{{ member.group_id }}/leave" method="post"
-        data-confirm="{% if members.length == 1 %}Leave? You’re the last one, so the group will be deleted.{% else %}Leave this group? Your picks will be deleted.{% endif %}">
+        data-confirm="{% if members.length == 1 %}Leave? You’re the last one, so the group will be deleted.{% else %}Leave this group? Your picks and messages will be deleted.{% endif %}">
         <button class="quiet-button" type="submit">Leave group</button>
       </form>
     </div>

@@ -159,6 +159,76 @@ test('leaving hands the group on, and the last one out deletes it', async () => 
   assert.equal((await db.query('SELECT 1 FROM groups')).rowCount, 0);
 });
 
+const send = (visit, body, group = 1) => visit(
+  `/groups/${group}/messages`, { method: 'POST', json: { body } });
+const read = async (visit, query = '') => (await visit(`/groups/1/messages${query}`)).json();
+
+test('members can chat, and outsiders cannot', async () => {
+  const ana = browser();
+  const invite = link(await startGroup(ana), 'join');
+  const ben = browser();
+  await ben(invite, { form: { memberName: 'Ben' } });
+  assert.equal((await send(ana, ' Hi <b>all</b> ')).status, 204);
+  const { messages: [message] } = await read(ben);
+  assert.equal(message.body, 'Hi <b>all</b>');
+  assert.equal(message.name, 'Ana');
+  assert.equal(message.mine, false);
+  assert.equal(message.canDelete, false);
+
+  const eve = browser();
+  await eve('/groups', { form: { festivalId: 1, name: 'Eves', memberName: 'Eve' } });
+  for (const visit of [browser(), eve]) {
+    assert.equal((await visit('/groups/1/messages')).status, 404);
+    assert.equal((await send(visit, 'let me in')).status, 404);
+  }
+  // An organizer elsewhere can't reach this group's messages through their own.
+  assert.equal((await eve('/groups/2/messages/1', { method: 'DELETE' })).status, 404);
+
+  await ana('/groups/1/members/2/remove', { method: 'POST' });
+  assert.equal((await ben('/groups/1/messages')).status, 404);
+  assert.equal((await send(ben, 'still here?')).status, 404);
+});
+
+test('members delete their own messages and organizers delete any', async () => {
+  const ana = browser();
+  const invite = link(await startGroup(ana), 'join');
+  const ben = browser();
+  await ben(invite, { form: { memberName: 'Ben' } });
+  await send(ana, 'one');
+  await send(ben, 'two');
+  await send(ben, 'three');
+  assert.equal((await ben('/groups/1/messages/1', { method: 'DELETE' })).status, 404);
+  assert.equal((await ben('/groups/1/messages/2', { method: 'DELETE' })).status, 204);
+  assert.equal((await ana('/groups/1/messages/3', { method: 'DELETE' })).status, 204);
+  assert.deepEqual((await read(ana)).messages.map(message => message.body), ['one']);
+});
+
+test('bad messages are rejected and sending is rate limited', async () => {
+  const ana = browser();
+  await startGroup(ana);
+  for (const body of ['', '   ', 'x'.repeat(1001), 5, null, 'a\0b']) {
+    assert.equal((await send(ana, body)).status, 400, JSON.stringify(body)?.slice(0, 20));
+  }
+  const statuses = [];
+  for (let i = 0; i < 31; i++) statuses.push((await send(ana, 'hey')).status);
+  assert.ok(statuses.includes(204));
+  assert.equal(statuses.at(-1), 429);
+});
+
+test('long chats load a page at a time', async () => {
+  const ana = browser();
+  await startGroup(ana);
+  await db.query(`INSERT INTO messages (group_id, member_id, body)
+    SELECT 1, 1, 'm' || n FROM generate_series(1, 60) n`);
+  const latest = await read(ana);
+  assert.equal(latest.earlier, true);
+  assert.deepEqual([latest.messages[0].body, latest.messages.at(-1).body], ['m11', 'm60']);
+  const first = await read(ana, `?before=${latest.messages[0].id}`);
+  assert.equal(first.earlier, false);
+  assert.deepEqual([first.messages[0].body, first.messages.at(-1).body], ['m1', 'm10']);
+  assert.equal((await ana('/groups/1/messages?before=x')).status, 400);
+});
+
 test('starting groups is rate limited', async t => {
   const strict = await listen(createApp({
     db, config: { baseUrl: BASE_URL, spotify: null, maxNewMembersPerHour: 1 },
